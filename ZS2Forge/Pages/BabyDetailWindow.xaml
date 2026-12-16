@@ -1,0 +1,399 @@
+<Window x:Class="ZS2Forge.Pages.BabyDetailWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="宝宝详情"
+        Width="560" Height="640" MinWidth="480" MinHeight="520"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="CanResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="Microsoft YaHei, Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+
+        <!-- MiniBtn 用全局那份（Styles/Dark.xaml），这里不再重复定义 -->
+
+        <DataTemplate x:Key="ParamTemplate">
+            <Border Background="{Binding Shade}" CornerRadius="4" Margin="0,1,8,1" Padding="6,0" Height="26">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource FgSoft}"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="−" Style="{StaticResource MiniBtn}"
+                            VerticalAlignment="Center"
+                            Click="ParamMinus_Click" Tag="{Binding}"/>
+                    <TextBox Grid.Column="2" Width="56" Height="22" Margin="4,0" Padding="4,0"
+                             FontSize="12" FontFamily="Consolas, Microsoft YaHei"
+                             TextAlignment="Right" VerticalContentAlignment="Center"
+                             Background="{StaticResource FieldBg}" BorderThickness="1"
+                             Foreground="{StaticResource FieldFg}" CaretBrush="{StaticResource FieldFg}"
+                             Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource FieldBox}">
+                                <Setter Property="BorderBrush" Value="{StaticResource FieldBorder}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding CanApply}" Value="True">
+                                        <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBox.Style>
+                    </TextBox>
+                    <Button Grid.Column="3" Content="+" Style="{StaticResource MiniBtn}"
+                            VerticalAlignment="Center"
+                            Click="ParamPlus_Click" Tag="{Binding}"/>
+                    <Button Grid.Column="4" Content="应用" Style="{StaticResource MiniBtn}"
+                            Width="34" FontSize="11" Margin="5,0,0,0"
+                            VerticalAlignment="Center" IsEnabled="{Binding CanApply}"
+                            Click="ParamApply_Click" Tag="{Binding}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- 成长值行：长得跟属性行一样，只是点下去写的是 _BBLevelUp，不是 _paramPlus -->
+        <DataTemplate x:Key="GrowTemplate">
+            <Border Background="{Binding Shade}" CornerRadius="4" Margin="0,1,8,1" Padding="6,0" Height="26">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource FgSoft}"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="−" Style="{StaticResource MiniBtn}"
+                            VerticalAlignment="Center"
+                            Click="GrowMinus_Click" Tag="{Binding}"/>
+                    <TextBox Grid.Column="2" Width="56" Height="22" Margin="4,0" Padding="4,0"
+                             FontSize="12" FontFamily="Consolas, Microsoft YaHei"
+                             TextAlignment="Right" VerticalContentAlignment="Center"
+                             Background="{StaticResource FieldBg}" BorderThickness="1"
+                             Foreground="{StaticResource FieldFg}" CaretBrush="{StaticResource FieldFg}"
+                             Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Button Grid.Column="3" Content="+" Style="{StaticResource MiniBtn}"
+                            VerticalAlignment="Center"
+                            Click="GrowPlus_Click" Tag="{Binding}"/>
+                    <Button Grid.Column="4" Content="应用" Style="{StaticResource MiniBtn}"
+                            Width="34" FontSize="11" Margin="5,0,0,0"
+                            VerticalAlignment="Center"
+                            Click="GrowApply_Click" Tag="{Binding}"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SkillTemplate">
+            <Grid Margin="2,3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Image Source="{Binding Icon}" Width="22" Height="22"
+                       VerticalAlignment="Top" Margin="0,2,0,0"/>
+
+                <StackPanel Grid.Column="1" Margin="4,0,6,0">
+                    <!-- 名字、品质、id、✕ 挤在一行，✕ 紧跟技能后面，不单独靠右 -->
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{StaticResource FgTitle}"
+                                   VerticalAlignment="Center"/>
+                        <Border Margin="6,0,0,0" Padding="4,0" CornerRadius="3" BorderThickness="1"
+                                BorderBrush="{Binding QualityBrush}" VerticalAlignment="Center"
+                                Visibility="{Binding QualityVisibility}">
+                            <TextBlock Text="{Binding QualityText}" FontSize="9"
+                                       Foreground="{Binding QualityBrush}"/>
+                        </Border>
+                        <TextBlock Text="{Binding IdText}" FontSize="9" Foreground="{StaticResource FgGhost}"
+                                   Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        <Button Style="{StaticResource DelSkillBtn}" Tag="{Binding}"
+                                Margin="6,0,0,0" VerticalAlignment="Center"
+                                ToolTip="移除这个被动技能"
+                                Click="SkillDel_Click"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Desc}" FontSize="10" Foreground="{StaticResource FgDim}"
+                               TextWrapping="Wrap" Margin="0,2,0,0" LineHeight="15"/>
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Border Background="{StaticResource PopupBg}" CornerRadius="12"
+                BorderBrush="{StaticResource PopupBorder}" BorderThickness="1">
+            <Border.Effect>
+                <DropShadowEffect Color="Black" BlurRadius="24" ShadowDepth="0" Opacity="0.6"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- 头部 -->
+                <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="Head_MouseDown">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Margin="16,14,14,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="NameText" FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{StaticResource FgStrong}"/>
+                            <TextBlock x:Name="GoldText" Text="金" FontSize="11" Margin="8,0,0,0"
+                                       Foreground="#E0B34C" VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
+                            <TextBlock x:Name="MutText" Text="变异" FontSize="11" Margin="8,0,0,0"
+                                       Foreground="#B07CFF" VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
+                            <TextBlock x:Name="SubText" FontSize="11" Foreground="{StaticResource FgFaint}"
+                                       Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- 经验：数字 + 百分比 + 进度条，和角色详情同一套 -->
+                        <Grid Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="经验" FontSize="11" Foreground="{StaticResource FgDim}"
+                                       Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" x:Name="ExpText" Text="—"
+                                       FontSize="11" Foreground="{StaticResource FgValue}"
+                                       FontFamily="Consolas, Microsoft YaHei"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="2" x:Name="ExpPct" Text=""
+                                       FontSize="11" Foreground="{StaticResource Accent}"
+                                       FontFamily="Consolas, Microsoft YaHei"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid Height="4" Margin="0,5,0,0">
+                            <Border Background="{StaticResource Line}" CornerRadius="2"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition x:Name="ExpFill" Width="0*"/>
+                                    <ColumnDefinition x:Name="ExpRest" Width="1*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{StaticResource Accent}" CornerRadius="2"/>
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+
+                    <Button Grid.Column="1" Content="✕" Style="{StaticResource MiniBtn}"
+                            Width="26" Height="26" Margin="0,12,12,0"
+                            VerticalAlignment="Top" Click="Close_Click"/>
+                </Grid>
+
+                <!-- 右侧不留边，滚动条直接贴着窗口右沿；内边距交给里面的 StackPanel -->
+                <ScrollViewer Grid.Row="1" Margin="14,0,0,0"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="0,0,14,4">
+
+                        <!-- 技能点：只让 +/- 动，数字本身点不动；上限 19（20 会炸面板） -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Content="技能点" Style="{StaticResource CardHeader}"
+                                            Margin="0,14,0,6"/>
+                            <Button Grid.Column="1" x:Name="PointMinusBtn" Content="−"
+                                    Style="{StaticResource MiniBtn}" VerticalAlignment="Center"
+                                    Click="PointMinus_Click"/>
+                            <Border Grid.Column="2" Width="44" Height="22" Margin="4,0"
+                                    Background="{StaticResource FieldBg}" BorderBrush="{StaticResource FieldBorder}" BorderThickness="1"
+                                    CornerRadius="3" VerticalAlignment="Center">
+                                <TextBlock x:Name="PointText" Text="0" FontSize="11"
+                                           FontFamily="Consolas, Microsoft YaHei"
+                                           Foreground="{StaticResource FieldFg}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Button Grid.Column="3" x:Name="PointPlusBtn" Content="+"
+                                    Style="{StaticResource MiniBtn}" VerticalAlignment="Center"
+                                    Click="PointPlus_Click"/>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Content="属性" Style="{StaticResource CardHeader}"
+                                            Margin="0,8,0,6"/>
+                            <Button Grid.Column="1" x:Name="ParamResetBtn" Content="还原改动"
+                                    Style="{StaticResource MiniBtn}" Width="Auto" Height="20"
+                                    Padding="8,0" FontSize="10" Margin="8,0,0,6"
+                                    VerticalAlignment="Bottom" IsEnabled="False"
+                                    Click="ParamReset_Click"/>
+                        </Grid>
+                        <TextBlock x:Name="ParamResetHint" Text="没有改动" FontSize="10"
+                                   Foreground="{StaticResource FgLabel}" Margin="2,0,0,4"/>
+                        <ItemsControl x:Name="ParamList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <StaticResource ResourceKey="ParamTemplate"/>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 成长值：面板上属性后面那个黄括号，存的是 _BBLevelUp，升级时才参与计算 -->
+                        <Grid Margin="0,14,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Content="成长值" Style="{StaticResource CardHeader}"
+                                            Margin="0,0,0,0"/>
+                            <TextBlock Grid.Column="1" Text="改完等升级才生效，当前数值不变"
+                                       FontSize="10" Foreground="{StaticResource FgMute}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </Grid>
+                        <ItemsControl x:Name="GrowList">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <StaticResource ResourceKey="GrowTemplate"/>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="GrowEmptyText" Text="没读到成长值（游戏没连上？）"
+                                   FontSize="10" Foreground="{StaticResource FgMute}"
+                                   Margin="2,2,0,0" Visibility="Collapsed"/>
+
+                        <!-- 装备：只改数值，不换装；空槽点了没反应 -->
+                        <Grid Margin="0,14,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Content="装备" Style="{StaticResource CardHeader}"
+                                            Margin="0,0,0,0"/>
+                            <TextBlock Grid.Column="1" Text="单击有装备的格子改数值"
+                                       FontSize="10" Foreground="{StaticResource FgMute}"
+                                       VerticalAlignment="Center" Margin="8,0,0,0"/>
+                        </Grid>
+                        <ItemsControl x:Name="EquipList" PreviewMouseLeftButtonDown="EquipList_MouseDown">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <!-- 外层铺斑马纹，内层专管 hover，和角色详情装备页一个套路 -->
+                                    <Border Background="{Binding Shade}" CornerRadius="4"
+                                            Height="26" Margin="0,1,8,1">
+                                        <Border CornerRadius="4" Background="Transparent"
+                                                Padding="6,0" Cursor="{Binding Cursor}">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="{StaticResource SelectBg}"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="52"/>
+                                                    <ColumnDefinition Width="24"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Slot}" FontSize="12"
+                                                           Foreground="{StaticResource FgSoft}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"/>
+                                                <Image Grid.Column="1" Source="{Binding Icon}"
+                                                       Width="20" Height="20" Stretch="Uniform"
+                                                       VerticalAlignment="Center"
+                                                       RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Item}"
+                                                           FontSize="12"
+                                                           Foreground="{Binding ItemBrush}"
+                                                           Margin="4,0,0,0"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock x:Name="EquipEmptyText" Text="这只宝宝还没穿装备"
+                                   FontSize="11" Foreground="{StaticResource FgLabel}"
+                                   Margin="2,4,0,0" Visibility="Collapsed"/>
+
+                        <ContentControl Content="核心技能" Margin="0,14,0,6"
+                                        Style="{StaticResource CardHeader}"/>
+                        <StackPanel x:Name="CoreList" Orientation="Horizontal"/>
+
+                        <!-- 添加按钮放在标题行右端，和角色页「技能」那一行完全一个位置、一套参数 -->
+                        <Grid Margin="0,14,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ContentControl Content="被动技能" Style="{StaticResource CardHeader}"
+                                            Margin="0,0,0,0"/>
+                            <Button Grid.Column="1" x:Name="SkillAddBtn" Content="＋ 添加技能"
+                                    Style="{StaticResource MiniBtn}"
+                                    Width="Auto" Height="20" Padding="8,0" FontSize="10"
+                                    Margin="8,0,0,0" VerticalAlignment="Center"
+                                    Click="SkillAdd_Click"/>
+                        </Grid>
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="SkillCountText" FontSize="11" Foreground="{StaticResource FgDim}"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Content="一键清空" Style="{StaticResource MiniBtn}"
+                                    Width="Auto" Height="20" Padding="8,0" FontSize="10"
+                                    VerticalAlignment="Center" Click="SkillClear_Click"/>
+                        </Grid>
+
+                        <ItemsControl x:Name="SkillList" ItemTemplate="{StaticResource SkillTemplate}"/>
+
+                        <TextBlock x:Name="EmptyText" Text="还没有被动技能" FontSize="11"
+                                   Foreground="{StaticResource FgLabel}" Margin="2,6,0,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid Grid.Row="2" Margin="14,10,14,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TipText" FontSize="11" Foreground="{StaticResource FgFaint}"
+                               TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Content="关闭" MinWidth="64" Height="28"
+                            Click="Close_Click"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

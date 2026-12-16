@@ -1,0 +1,44 @@
+<UserControl x:Class="ZS2Forge.Pages.RatePanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="RatePanel_IsVisibleChanged">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Grid.Column="0" Text="经验" VerticalAlignment="Center"
+                   FontSize="12" Foreground="{StaticResource FgDim}"/>
+        <TextBox x:Name="ExpInput" Grid.Column="1" Text="1" Width="52" Margin="4,0,0,0"
+                 LostFocus="Value_LostFocus"/>
+        <TextBlock Grid.Column="2" Text="倍" VerticalAlignment="Center" Margin="4,0,0,0"
+                   FontSize="12" Foreground="{StaticResource FgDim}"/>
+
+        <TextBlock Grid.Column="3" Text="金钱" VerticalAlignment="Center" Margin="10,0,0,0"
+                   FontSize="12" Foreground="{StaticResource FgDim}"/>
+        <TextBox x:Name="GoldInput" Grid.Column="4" Text="1" Width="52" Margin="4,0,0,0"
+                 LostFocus="Value_LostFocus"/>
+        <TextBlock Grid.Column="5" Text="倍" VerticalAlignment="Center" Margin="4,0,0,0"
+                   FontSize="12" Foreground="{StaticResource FgDim}"/>
+
+        <TextBlock Grid.Column="6" Text="掉落" VerticalAlignment="Center" Margin="10,0,0,0"
+                   FontSize="12" Foreground="{StaticResource FgDim}"/>
+        <TextBox x:Name="DropInput" Grid.Column="7" Text="1" Width="52" Margin="4,0,0,0"
+                 ToolTip="1~10，只影响战斗掉落件数"
+                 LostFocus="Value_LostFocus"/>
+        <TextBlock Grid.Column="8" Text="倍" VerticalAlignment="Center" Margin="4,0,0,0"
+                   FontSize="12" Foreground="{StaticResource FgDim}"/>
+
+        <Button x:Name="RateBtn" Grid.Column="10" Content="○ 启用" MinWidth="52" Margin="12,0,0,0" Click="Toggle_Click"/>
+    </Grid>
+</UserControl>

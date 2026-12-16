@@ -1,0 +1,112 @@
+<UserControl x:Class="ZS2Forge.Pages.ItemPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="ItemPage_IsVisibleChanged">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 搜索 / 刷新 / 添加装备 -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <TextBox x:Name="Search" Padding="4,0,26,0" TextChanged="Search_TextChanged"/>
+                <Button x:Name="ClearBtn" Content="✕" Visibility="Collapsed"
+                Style="{StaticResource SearchClearBtn}"
+                HorizontalAlignment="Right" Margin="0,0,2,0"
+                Click="ClearBtn_Click"/>
+            </Grid>
+
+            <Button Grid.Column="1" Content="刷新" Margin="8,0,0,0" Click="Refresh_Click"/>
+            <Button Grid.Column="2" Content="＋ 添加装备" Margin="8,0,0,0" Click="AddEquip_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="4,0,12,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40"/>
+                <ColumnDefinition Width="26"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="64"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="ID" FontSize="11" Foreground="{StaticResource FgDim}"/>
+            <TextBlock Grid.Column="2" Text="名称" FontSize="11" Foreground="{StaticResource FgDim}"/>
+            <TextBlock Grid.Column="3" Text="数量" FontSize="11" Foreground="{StaticResource FgDim}"/>
+        </Grid>
+
+        <ListBox x:Name="ItemList" Grid.Row="2" SelectionChanged="ItemList_SelectionChanged">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="4,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="40"/>
+                            <ColumnDefinition Width="26"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="64"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="{Binding Id}" FontSize="11"
+                                   Foreground="{StaticResource FgDim}"
+                                   VerticalAlignment="Center"/>
+
+                        <Image Grid.Column="1" Source="{Binding Icon}" Width="22" Height="22"
+                               Stretch="Uniform" VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+
+                        <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="12"
+                                   Foreground="{Binding NameBrush}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Column="3" Text="{Binding Count}" FontSize="12"
+                                   Foreground="{StaticResource FgDim}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <Border x:Name="BottomCard" Grid.Row="3" Margin="0,8,0,0" Padding="10,8"
+                Background="{StaticResource Card}" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" CornerRadius="8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="SelText" Text="选择一行后修改数量" FontSize="12"
+                           Foreground="{StaticResource FgDim}" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+
+                <TextBox x:Name="CountInput" Grid.Column="1" Width="72" Margin="8,0,0,0"
+                         KeyDown="CountInput_KeyDown"/>
+
+                <Button Grid.Column="2" Content="设为" Margin="8,0,0,0" Click="ApplyCount_Click"/>
+
+                <ScrollViewer x:Name="DescScroll" Grid.Row="1" Grid.ColumnSpan="3" Margin="0,8,0,0"
+                              MaxHeight="100" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Visibility="Collapsed">
+                    <TextBlock x:Name="DescText" FontSize="12" TextWrapping="Wrap"
+                               Foreground="{StaticResource FgDim}"
+                               LineHeight="18" LineStackingStrategy="BlockLineHeight"/>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

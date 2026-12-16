@@ -1,0 +1,12 @@
+{
+    "manifest_version": 2,
+    "name": "my bridge",
+    "version": "1.0",
+    "content_scripts": [{
+        "matches": ["<all_urls>", "file://*/*"],
+        "js": ["content.js"],
+        "run_at": "document_start"
+    }],
+    "web_accessible_resources": ["probe.js"],
+    "permissions": ["<all_urls>"]
+}

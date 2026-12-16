@@ -1,0 +1,20 @@
+# 编译产物 / IDE 缓存 —— 每次编译都会变，几百 MB，进仓库纯污染
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# 本地打的分发包 —— 走 GitHub Release 发布，不进源码仓库
+*.zip
+
+# 日志和临时文件
+*.log
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# 存档 —— 项目里本来没有，防止哪天手滑把存档拖进来
+*.rpgsave
+*rpgsave.json

@@ -1,0 +1,154 @@
+<UserControl x:Class="ZS2Forge.Pages.ActorPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             IsVisibleChanged="ActorPage_IsVisibleChanged">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 工具栏：搜索 + 统计 + 刷新 -->
+        <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0">
+                <TextBox x:Name="Search" Padding="4,0,26,0" TextChanged="Search_TextChanged"/>
+                <Button x:Name="ClearBtn" Content="✕" Visibility="Collapsed"
+                        Style="{StaticResource SearchClearBtn}"
+                        HorizontalAlignment="Right" Margin="0,0,2,0"
+                        Click="ClearBtn_Click"/>
+            </Grid>
+
+            <TextBlock x:Name="StatText" Grid.Column="1" Text="—" Margin="10,0,0,0"
+                       VerticalAlignment="Center" FontSize="11"
+                       Foreground="{StaticResource FgDim}"/>
+
+            <Button Grid.Column="2" Content="刷新" Margin="8,0,0,0" Click="Refresh_Click"/>
+        </Grid>
+
+        <!-- 表头 -->
+        <Grid Grid.Row="1" Margin="4,0,12,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="22"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="56"/>
+                <ColumnDefinition Width="112"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="1" Text="角色" FontSize="11" Foreground="{StaticResource FgDim}"/>
+            <TextBlock Grid.Column="2" Text="等级" FontSize="11" Foreground="{StaticResource FgDim}"/>
+            <TextBlock Grid.Column="3" Text="HP" FontSize="11" Foreground="{StaticResource FgDim}"/>
+        </Grid>
+
+        <!-- 列表 -->
+        <ListBox x:Name="ActorList" Grid.Row="2" SelectionChanged="ActorList_SelectionChanged">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="4,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="22"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="56"/>
+                            <ColumnDefinition Width="112"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="{Binding Dot}" Foreground="{Binding DotBrush}"
+                                   FontSize="12" VerticalAlignment="Center"/>
+
+                        <!-- 名字 + 品质：名字可省略号，品质固定宽度贴在右边 -->
+                        <Grid Grid.Column="1" Margin="0,0,8,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Name}"
+                                       Foreground="{Binding NameBrush}" FontSize="12"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1" Text="{Binding QualityText}"
+                                       Foreground="{Binding QualityBrush}" FontSize="10"
+                                       Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        </Grid>
+
+                        <TextBlock Grid.Column="2" Text="{Binding LevelText}" FontSize="12"
+                                   Foreground="{StaticResource FgDim}"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Column="3" Text="{Binding HpText}" FontSize="12"
+                                   Foreground="{StaticResource FgDim}"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <!-- 详情 -->
+        <Border Grid.Row="3" Margin="0,8,0,0" Padding="12,10"
+                Background="{StaticResource Card}" BorderBrush="{StaticResource Line}"
+                BorderThickness="1" CornerRadius="8">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="DetailTitle" Text="选择一行查看详情" FontSize="12"
+                               Foreground="{StaticResource Fg}"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" x:Name="DetailBtn" Content="详情" MinWidth="56"
+                            Height="26" Click="ShowDetail_Click" Visibility="Collapsed"/>
+                </Grid>
+
+                <StackPanel x:Name="ActionRow" Orientation="Horizontal" Margin="0,8,0,0"
+                            Visibility="Collapsed">
+                    <Button x:Name="BattleBtn" Content="上战" MinWidth="76" Margin="0,0,8,0"
+                            Click="BattleToggle_Click"/>
+                    <Button x:Name="StoreBtn" Content="存入仓库" MinWidth="88"
+                            Click="Store_Click"/>
+                    <Button x:Name="TakeBtn" Content="取出" MinWidth="76"
+                            Click="Take_Click"/>
+                </StackPanel>
+
+                <Grid x:Name="HpRow" Margin="0,8,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="HP" FontSize="12" Foreground="{StaticResource FgDim}"
+                               VerticalAlignment="Center"/>
+                    <TextBox x:Name="HpInput" Grid.Column="1" Width="80" Margin="4,0,0,0"/>
+                    <TextBlock x:Name="HpMaxText" Grid.Column="2" Text="/ 0" Margin="8,0,0,0"
+                               FontSize="11" Foreground="{StaticResource FgDim}"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="3" Content="设为" Margin="8,0,0,0" Click="ApplyHp_Click"/>
+                </Grid>
+
+                <Grid x:Name="MpRow" Margin="0,6,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="MP" FontSize="12" Foreground="{StaticResource FgDim}"
+                               VerticalAlignment="Center"/>
+                    <TextBox x:Name="MpInput" Grid.Column="1" Width="80" Margin="4,0,0,0"/>
+                    <TextBlock x:Name="MpMaxText" Grid.Column="2" Text="/ 0" Margin="8,0,0,0"
+                               FontSize="11" Foreground="{StaticResource FgDim}"
+                               VerticalAlignment="Center"/>
+                    <Button Grid.Column="3" Content="设为" Margin="8,0,0,0" Click="ApplyMp_Click"/>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</UserControl>
