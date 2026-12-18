@@ -1244,6 +1244,27 @@
 
   // ===== 3. 命令表 =====
 
+  // 宝宝的被动标记游戏只在"吃魔兽要诀"那条路里写一次，学的那一刻定死，之后不回头补。
+  // 工具直接往 _skills 里塞就绕过了那段，表现就是卓尔不群挂着、宝宝照样按 _isMainSkill 放基础技能。
+  // 所以学完删完都拿全量 _skills 重扫一遍，有就置真没就收回去。
+  // 顺带 _applySkillProperty，硬甲术那类加属性的被动不重算就是个摆设
+  function syncBBPassive(act) {
+    if (!act) return;
+    var hx = null, jc = null;
+    (act._skills || []).forEach(function (sid) {
+      var s = $dataSkills[sid];
+      var meta = (s && s.meta) || {};
+      if (meta.OnlyHX) hx = true;
+      if (meta.OnlyJC) jc = true;
+    });
+    // 没有就不写，别平白给每只宝宝多塞两个字段
+    if (hx) act._OnlyHX = true; else if (act._OnlyHX) act._OnlyHX = null;
+    if (jc) act._OnlyJC = true; else if (act._OnlyJC) act._OnlyJC = null;
+    if (typeof act._applySkillProperty === "function") {
+      try { act._applySkillProperty(); } catch (e) {}
+    }
+  }
+
   var H = {
     // 任何阶段都能执行：用来探测"能不能操作"
     "ping": function () {
@@ -1845,18 +1866,22 @@
         var cap = Number(a.cap) > 0 ? Number(a.cap) : Infinity;
         var ids = (a.ids || []).map(Number).filter(function (x) { return x > 0; });
         var added = [], skipped = [];
+        // 已学记录也补：游戏靠它拦"再学一遍同一个要诀"，不写的话照样收你一点技能点
+        if (!act._BBLearn || typeof act._BBLearn !== "object") act._BBLearn = {};
         ids.forEach(function (sid) {
             if (act._skills.indexOf(sid) >= 0) { skipped.push(sid); return; }
             if (act._skills.length >= cap) { skipped.push(sid); return; }
             var s = $dataSkills[sid];
             if (!s) return;
             act._skills.push(sid);
+            act._BBLearn[sid] = true;
             var dup = false;
             act._realSkills.forEach(function (r) { if (r && r.id === sid) dup = true; });
             if (!dup) act._realSkills.push(s);
             added.push(sid);
         });
-        return { id: aid, added: added, skipped: skipped, count: act._skills.length, learn: Math.floor(act.BBLeranCount || 0), cap: isFinite(cap) ? cap : -1 };
+        syncBBPassive(act);
+        return { id: aid, added: added, skipped: skipped, count: act._skills.length, learn: Math.floor(act.BBLeranCount || 0), cap: isFinite(cap) ? cap : -1, onlyHX: act._OnlyHX === true, onlyJC: act._OnlyJC === true };
     },
     "bb.skill.remove": function (a) {
         var aid = Number(a.id) || 0;
@@ -1868,11 +1893,14 @@
         ids.forEach(function (sid) {
             var j = act._skills.indexOf(sid);
             if (j >= 0) { act._skills.splice(j, 1); removed.push(sid); }
+            // 顺带把已学记录抹掉，不然游戏里再吃一本同一个要诀还是"已经掌握"
+            if (act._BBLearn && typeof act._BBLearn === "object") { try { delete act._BBLearn[sid]; } catch (e) { act._BBLearn[sid] = false; } }
             for (var i = act._realSkills.length - 1; i >= 0; i--) {
                 if (act._realSkills[i] && act._realSkills[i].id === sid) act._realSkills.splice(i, 1);
             }
         });
-        return { id: aid, removed: removed, count: act._skills.length, learn: Math.floor(act.BBLeranCount || 0) };
+        syncBBPassive(act);
+        return { id: aid, removed: removed, count: act._skills.length, learn: Math.floor(act.BBLeranCount || 0), onlyHX: act._OnlyHX === true, onlyJC: act._OnlyJC === true };
     },
     // 技能点：存值 = 点数 × 1.0012；19 是面板上限，20 点直接崩（被动清空、点数读回 0）
     "bb.point.set": function (a) {
@@ -1896,8 +1924,10 @@
         var total = had + learn;
         act._skills = [];
         act._realSkills = [];
+        act._BBLearn = {};
         act.BBLeranCount = total * 1.0012;
-        return { id: aid, cleared: had, learnNow: total };
+        syncBBPassive(act);
+        return { id: aid, cleared: had, learnNow: total, onlyHX: act._OnlyHX === true, onlyJC: act._OnlyJC === true };
     },
     // 出战/休息：真正的出战名单是 _getActorShares，键里带上这只实例 id。
     // _OutBB 是「传出」（挑战模式 → 自由模式的跨档继承），别拿来当出战用。

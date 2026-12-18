@@ -832,7 +832,31 @@
       var dup = false;
       a._realSkills.forEach(function (r) { if (r && r.id === n) { dup = true; } });
       if (!dup) { a._realSkills.push(s); }
+      // 已学记录也补上，不然游戏里再吃一本同一个要诀照样收你一点技能点
+      if (!a._BBLearn || typeof a._BBLearn !== 'object') { a._BBLearn = []; }
+      a._BBLearn[n] = true;
+      API.bbSyncPassive(a);
       return true;
+    },
+
+    // 游戏只在"吃魔兽要诀"那条路里给这两个标记赋值，而且是学的那一刻一次性写死，
+    // 之后从来不回头补。工具直接塞 _skills 就绕过了那段，表现就是：卓尔不群挂着，
+    // 宝宝照样按 _isMainSkill 放基础技能。所以学完/忘完都拿全量 _skills 重扫一遍。
+    // 顺带 _applySkillProperty，硬甲术那类加属性的被动靠它才算得进去
+    bbSyncPassive: function (a) {
+      var tab = API.skillTable();
+      var hx = null, jc = null;
+      (a._skills || []).forEach(function (id) {
+        var meta = (tab[id] && tab[id].meta) || {};
+        if (meta.OnlyHX) { hx = true; }
+        if (meta.OnlyJC) { jc = true; }
+      });
+      // 没有就别写 null，保持 undefined，别平白给每只宝宝多塞两个字段
+      if (hx) { a._OnlyHX = true; } else if (a._OnlyHX) { a._OnlyHX = null; }
+      if (jc) { a._OnlyJC = true; } else if (a._OnlyJC) { a._OnlyJC = null; }
+      if (typeof a._applySkillProperty === 'function') {
+        try { a._applySkillProperty(); } catch (e) {}
+      }
     },
 
     bbForget: function (id, sid) {
@@ -846,6 +870,8 @@
       for (var i = (a._realSkills || []).length - 1; i >= 0; i--) {
         if (a._realSkills[i] && a._realSkills[i].id === n) { a._realSkills.splice(i, 1); }
       }
+      // 卸了被动得把标记收回来，不然宝宝还照老规矩出招
+      API.bbSyncPassive(a);
       return true;
     },
 
